@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: custom-data-processor
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: custom-data-processor
+  template:
+    metadata:
+      labels:
+        app: custom-data-processor
+    spec:
+      containers:
+      - name: processor
+        image: custom-processor:v6
+        imagePullPolicy: IfNotPresent
+        envFrom:
+        - secretRef:
+            name: minio-secret
+        env:
+        - name: NATS_URL
+          value: "nats://host.docker.internal:4222"
+        - name: NATS_SUB_SUBJECT
+          value: "files.new"
+        - name: NATS_DURABLE_NAME
+          value: "cdp-consumer"
+        - name: S3_ENDPOINT_URL
+          value: "http://host.docker.internal:9000"
+        - name: INPUT_BUCKET
+          value: "raw-data"
+        - name: OUTPUT_BUCKET
+          value: "processed-data"
